@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PDF・PSD・PNG・JPG 一括変換</title>
-<meta name="description" content="PDFとPSD、PNGとPDFの相互変換、JPGからPDF・PSD・PNGへの変換ができるブラウザツール。複数ファイルをまとめて変換でき、ファイルは外部に送信されません。">
+<meta name="description" content="PDFとPSD、PNGとPDFの相互変換、JPGからPDF・PSD・PNGへの変換、同じ形式のままグレースケールなどに変換もできるブラウザツール。複数ファイルをまとめて変換でき、ファイルは外部に送信されません。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
@@ -138,7 +138,7 @@ footer a{color:var(--accent)}
 <body>
 <div class="wrap">
   <header>
-    <span class="ver">v1.5.0</span>
+    <span class="ver">v1.6.0</span>
     <h1>PDF・PSD・PNG・JPG 一括変換</h1>
     <p class="lead">複数のファイルをまとめて変換できます。ファイルはこの端末の中だけで処理されます。</p>
   </header>
@@ -153,6 +153,12 @@ footer a{color:var(--accent)}
       <option value="jpg-pdf">JPG → PDF</option>
       <option value="jpg-psd">JPG → PSD</option>
       <option value="jpg-png">JPG → PNG</option>
+      <optgroup label="形式はそのまま（カラーだけ変える）">
+        <option value="pdf-pdf">PDF → PDF</option>
+        <option value="psd-psd">PSD → PSD</option>
+        <option value="png-png">PNG → PNG</option>
+        <option value="jpg-jpg">JPG → JPG</option>
+      </optgroup>
     </select>
     <p id="formatHelp"></p>
   </section>
@@ -265,6 +271,10 @@ footer a{color:var(--accent)}
       <li>スマホ・タブレットは一度に扱える画像の大きさに上限があるため、大きすぎるページは自動で少し縮めて変換します（ファイルの行に表示されます）。</li>
       <li>グレースケールは、白（0%）から黒（100%）までを256階調（白と黒の間は254階調のグレー）で表す8ビットの白黒画像になります。PSDはグレースケールモード、PNGは白黒PNG、PDFは白黒（DeviceGray）の画像として保存します。</li>
       <li>JPGからの変換では、スマホで撮った写真の向き（縦・横）を自動で正しく直します。JPG→PDFは画質を落とさずそのまま埋め込みます。</li>
+      <li>PDF→PDF・PSD→PSD・PNG→PNG・JPG→JPGは、形式を変えずにカラーだけ変えたいとき用です。保存名の末尾に「_gray」「_cmyk」「_rgb」が付きます。</li>
+      <li>PDF→PDFは各ページを指定の解像度で画像にしてから、元と同じページサイズのPDFにします（文字の検索・コピーはできなくなります）。CMYKはDeviceCMYKの画像で書き出します。</li>
+      <li>PSD→PSDは保存されている合成画像を使うため、レイヤーは1枚にまとまります。解像度は元のPSDの値を引き継ぎます。</li>
+      <li>PNG→PNG・JPG→JPGは画素数をそのまま使います。JPGは画質95で保存し直すため、わずかに劣化します。グレースケールのJPGは1チャンネルの8ビット白黒JPGになります。</li>
       <li>「全ページを1ファイルにレイヤーで」は、1ページ目のみ表示、他のページは非表示レイヤーとして入ります。</li>
     </ul>
   </details>
@@ -272,6 +282,8 @@ footer a{color:var(--accent)}
   <details>
     <summary>更新履歴</summary>
     <dl class="log">
+      <dt>v1.6.0（2026-11-22）</dt>
+      <dd>PDF→PDF・PSD→PSD・PNG→PNG・JPG→JPGを追加。ファイル形式を変えずに、グレースケール（PDF・PSDはCMYKも）に変換できます。</dd>
       <dt>v1.5.0（2026-11-21）</dt>
       <dd>PNG・PDFへの書き出しでもグレースケールを選べるように。白（0%）〜黒（100%）を256階調（間のグレー254階調）の8ビット白黒画像で書き出します。</dd>
       <dt>v1.4.0（2026-11-21）</dt>
@@ -287,7 +299,7 @@ footer a{color:var(--accent)}
 
   <footer>
     <span>お問い合わせ：X <a href="https://x.com/H4ru_ycy" target="_blank" rel="noopener">@H4ru_ycy</a></span>
-    <span class="ver">PDF・PSD・PNG・JPG 一括変換 v1.5.0</span>
+    <span class="ver">PDF・PSD・PNG・JPG 一括変換 v1.6.0</span>
   </footer>
 </div>
 
@@ -534,14 +546,26 @@ const formats = {
   'pdf-png': 'PDFの各ページをPNGに変換します。複数ページはZIPにまとめます。',
   'jpg-pdf': 'JPG画像を、1ファイルにつき1ページのPDFにします。画質はそのままです。',
   'jpg-psd': 'JPG画像をPSDに変換します。RGB・CMYK・グレースケールを選べます。',
-  'jpg-png': 'JPG画像をPNGに変換します。'
+  'jpg-png': 'JPG画像をPNGに変換します。',
+  'pdf-pdf': 'PDFのままカラーだけ変えます（グレースケール・CMYKなど）。各ページは画像になり、ページサイズは元のままです。',
+  'psd-psd': 'PSDのままカラーだけ変えます（グレースケール・CMYKなど）。合成画像を使うため、レイヤーは1枚になります。',
+  'png-png': 'PNGのままカラーだけ変えます（グレースケールなど）。画素数はそのままです。',
+  'jpg-jpg': 'JPGのままカラーだけ変えます（グレースケールなど）。画素数はそのまま、画質95で保存し直します。'
 };
+/* 変換形式ごとに表示する設定（dpi・color・bg・layout・conc） */
+const FIELDS = {
+  'pdf-psd': 'dpi color bg layout conc', 'psd-pdf': 'color conc', 'png-pdf': 'color conc', 'pdf-png': 'dpi bg color conc',
+  'jpg-pdf': 'color conc', 'jpg-psd': 'dpi color conc', 'jpg-png': 'color conc',
+  'pdf-pdf': 'dpi color conc', 'psd-psd': 'color bg conc', 'png-png': 'color bg conc', 'jpg-jpg': 'color conc'
+};
+const cmykAllowed = dir => dir.endsWith('-psd') || dir === 'pdf-pdf';
 const MAX_AREA = 16000000;   // スマホのキャンバス上限に余裕を持たせた値
 const MAX_SIDE = 16000;
 
 const $ = s => document.querySelector(s);
 const direction = $('#direction');
 const settingsPanel = $('#settingsPanel');
+const dirOf = it => it.source + '-' + it.target;
 function selectedFormat(){
   const [source, target] = direction.value.split('-');
   return {source, target};
@@ -553,15 +577,15 @@ function updateFormat(){
   $('#formatHelp').textContent = formats[direction.value];
   settingsPanel.hidden = false;
   const jpg = source === 'jpg';
+  const show = FIELDS[direction.value].split(' ');
   for(const field of settingsPanel.querySelectorAll('.field')){
-    const has = sel => !!field.querySelector(sel);
-    if(target === 'pdf') field.hidden = !has('input[name=color], input[name=conc]');
-    else if(target === 'png') field.hidden = jpg ? !has('input[name=color], input[name=conc]') : !has('input[name=dpi], input[name=bg], input[name=color], input[name=conc]');
-    else field.hidden = jpg && !has('input[name=dpi], input[name=color], input[name=conc]');
+    const name = field.querySelector('input[type=radio]').name;
+    field.hidden = !show.includes(name);
   }
-  // CMYKはPSDのときだけ。PNG・PDFはRGBかグレースケール
-  $('#cmykChoice').hidden = target !== 'psd';
-  if(target !== 'psd' && $('#colCmyk').checked) $('#colRgb').checked = true;
+  // CMYKはPSDへの書き出しとPDF→PDFだけ。それ以外はRGBかグレースケール
+  const cmyk = cmykAllowed(direction.value);
+  $('#cmykChoice').hidden = !cmyk;
+  if(!cmyk && $('#colCmyk').checked) $('#colRgb').checked = true;
   updateColorUI();
   $('#dpiHint').hidden = jpg;
   $('#dpiNoteJpg').hidden = !jpg;
@@ -640,7 +664,7 @@ function addFiles(files){
     items.push(it);
     buildRow(it);
     if(source === 'pdf') inspect(it);
-    else { it.pages = 1; if(source === 'jpg') inspectImage(it); }
+    else { it.pages = 1; if(source === 'jpg' || source === 'png') inspectImage(it); }
   }
   refresh();
   if(!accepted && files.length) statusEl.textContent = source.toUpperCase() + 'ファイルを選んでください。';
@@ -699,7 +723,7 @@ function loadImage(file){
   });
 }
 /* 向きを反映した状態で白背景のキャンバスに描く（端末の上限を超えるときは縮小） */
-async function decodeImage(file){
+async function decodeImage(file, transparent = false){
   const img = await loadImage(file);
   const w0 = img.naturalWidth, h0 = img.naturalHeight;
   let s = 1, clamped = false;
@@ -709,7 +733,7 @@ async function decodeImage(file){
   const canvas = document.createElement('canvas');
   canvas.width = w; canvas.height = h;
   const ctx = canvas.getContext('2d', {willReadFrequently: true});
-  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+  if(!transparent){ ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); }
   ctx.drawImage(img, 0, 0, w, h);
   return {canvas, ctx, w, h, w0, h0, clamped};
 }
@@ -746,13 +770,13 @@ async function inspectImage(it){
     c.width = Math.max(1, Math.round(it.imgSize.w*k)); c.height = Math.max(1, Math.round(it.imgSize.h*k));
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
   }catch(e){
-    it.status = 'error'; it.note = 'JPGを読み込めませんでした。破損したファイルや対応していない形式の可能性があります。';
+    it.status = 'error'; it.note = it.source.toUpperCase() + 'を読み込めませんでした。破損したファイルや対応していない形式の可能性があります。';
   }
   paint(it); refresh();
 }
 function paint(it){
   const el = it.el; if(!el) return;
-  const o = it.target === selectedFormat().target ? opts() : it.options;
+  const o = dirOf(it) === direction.value ? opts() : it.options;
   el.querySelector('.m-pages').textContent = it.pages ? `${it.pages}ページ` : '';
   if(it.size1){
     const f = fitScale(it.size1.w, it.size1.h, o.dpi);
@@ -955,19 +979,196 @@ async function renderPage(pdf, n, dpi, transparent, png = false){
   try{
     await page.render({canvasContext: ctx, viewport: vp, background: transparent ? 'rgba(0,0,0,0)' : '#ffffff'}).promise;
     const data = png ? await canvasPng(canvas) : ctx.getImageData(0, 0, f.w, f.h).data;
-    return {data, w: f.w, h: f.h, clamped: f.clamped};
+    return {data, w: f.w, h: f.h, pw: vp1.width, ph: vp1.height, clamped: f.clamped};
   }finally{
     canvas.width = canvas.height = 0;
     page.cleanup();
   }
 }
 
+/* ---- 同じ形式のままカラーを変える（PDF→PDF・PSD→PSD・PNG→PNG・JPG→JPG） ---- */
+// GRAY-JPEG-START
+/* 8ビット1チャンネルのグレースケールJPG（ベースライン・標準ハフマン表） */
+const JPG_ZZ = [0,1,8,16,9,2,3,10,17,24,32,25,18,11,4,5,12,19,26,33,40,48,41,34,27,20,13,6,7,14,21,28,35,42,49,56,57,50,43,36,29,22,15,23,30,37,44,51,58,59,52,45,38,31,39,46,53,60,61,54,47,55,62,63];
+const JPG_QL = [16,11,10,16,24,40,51,61,12,12,14,19,26,58,60,55,14,13,16,24,40,57,69,56,14,17,22,29,51,87,80,62,18,22,37,56,68,109,103,77,24,35,55,64,81,104,113,92,49,64,78,87,103,121,120,101,72,92,95,98,112,100,103,99];
+const JPG_DC_BITS = [0,1,5,1,1,1,1,1,1,0,0,0,0,0,0,0], JPG_DC_VALS = [0,1,2,3,4,5,6,7,8,9,10,11];
+const JPG_AC_BITS = [0,2,1,3,3,2,4,3,5,5,4,4,0,0,1,0x7d];
+const JPG_AC_VALS = [0x01,0x02,0x03,0x00,0x04,0x11,0x05,0x12,0x21,0x31,0x41,0x06,0x13,0x51,0x61,0x07,0x22,0x71,0x14,0x32,0x81,0x91,0xa1,0x08,0x23,0x42,0xb1,0xc1,0x15,0x52,0xd1,0xf0,0x24,0x33,0x62,0x72,0x82,0x09,0x0a,0x16,0x17,0x18,0x19,0x1a,0x25,0x26,0x27,0x28,0x29,0x2a,0x34,0x35,0x36,0x37,0x38,0x39,0x3a,0x43,0x44,0x45,0x46,0x47,0x48,0x49,0x4a,0x53,0x54,0x55,0x56,0x57,0x58,0x59,0x5a,0x63,0x64,0x65,0x66,0x67,0x68,0x69,0x6a,0x73,0x74,0x75,0x76,0x77,0x78,0x79,0x7a,0x83,0x84,0x85,0x86,0x87,0x88,0x89,0x8a,0x92,0x93,0x94,0x95,0x96,0x97,0x98,0x99,0x9a,0xa2,0xa3,0xa4,0xa5,0xa6,0xa7,0xa8,0xa9,0xaa,0xb2,0xb3,0xb4,0xb5,0xb6,0xb7,0xb8,0xb9,0xba,0xc2,0xc3,0xc4,0xc5,0xc6,0xc7,0xc8,0xc9,0xca,0xd2,0xd3,0xd4,0xd5,0xd6,0xd7,0xd8,0xd9,0xda,0xe1,0xe2,0xe3,0xe4,0xe5,0xe6,0xe7,0xe8,0xe9,0xea,0xf1,0xf2,0xf3,0xf4,0xf5,0xf6,0xf7,0xf8,0xf9,0xfa];
+function jpgHuff(bits, vals){
+  const code = new Uint16Array(256), len = new Uint8Array(256);
+  let c = 0, k = 0;
+  for(let l = 1; l <= 16; l++){
+    for(let i = 0; i < bits[l-1]; i++){ code[vals[k]] = c; len[vals[k]] = l; k++; c++; }
+    c <<= 1;
+  }
+  return {code, len};
+}
+const JPG_COS = (() => {
+  const m = new Float64Array(64);
+  for(let u = 0; u < 8; u++) for(let x = 0; x < 8; x++)
+    m[u*8 + x] = (u === 0 ? Math.SQRT1_2 : 1) / 2 * Math.cos((2*x + 1) * u * Math.PI / 16);
+  return m;
+})();
+function encodeGrayJpeg(gray, w, h, quality = 95){
+  const q = Math.min(100, Math.max(1, quality)), sc = q < 50 ? 5000/q : 200 - 2*q;
+  const qt = JPG_QL.map(v => Math.min(255, Math.max(1, Math.floor((v*sc + 50) / 100))));
+  const dc = jpgHuff(JPG_DC_BITS, JPG_DC_VALS), ac = jpgHuff(JPG_AC_BITS, JPG_AC_VALS);
+  let out = new Uint8Array(Math.max(4096, w*h >> 1)), o = 0;
+  const put = b => { if(o >= out.length){ const n = new Uint8Array(out.length*2); n.set(out); out = n; } out[o++] = b; };
+  const u16 = v => { put(v >> 8 & 255); put(v & 255); };
+  let acc = 0, nb = 0;
+  const bits = (v, n) => {
+    for(let i = n - 1; i >= 0; i--){
+      acc = acc << 1 | (v >> i & 1);
+      if(++nb === 8){ put(acc); if(acc === 0xFF) put(0); acc = 0; nb = 0; }
+    }
+  };
+  const cat = v => { let a = v < 0 ? -v : v, n = 0; while(a){ n++; a >>= 1; } return n; };
+  const val = (v, n) => bits(v < 0 ? (v - 1) & ((1 << n) - 1) : v, n);
+  // ヘッダー
+  u16(0xFFD8);
+  u16(0xFFE0); u16(16); [0x4A,0x46,0x49,0x46,0,1,1,0,0,1,0,1,0,0].forEach(put);
+  u16(0xFFDB); u16(67); put(0); for(let i = 0; i < 64; i++) put(qt[JPG_ZZ[i]]);
+  u16(0xFFC0); u16(11); put(8); u16(h); u16(w); put(1); put(1); put(0x11); put(0);
+  u16(0xFFC4); u16(3 + 16 + JPG_DC_VALS.length); put(0x00); JPG_DC_BITS.forEach(put); JPG_DC_VALS.forEach(put);
+  u16(0xFFC4); u16(3 + 16 + JPG_AC_VALS.length); put(0x10); JPG_AC_BITS.forEach(put); JPG_AC_VALS.forEach(put);
+  u16(0xFFDA); u16(8); put(1); put(1); put(0); put(0); put(63); put(0);
+  // 本体
+  const blk = new Float64Array(64), tmp = new Float64Array(64), zz = new Int32Array(64);
+  let prev = 0;
+  for(let by = 0; by < h; by += 8){
+    for(let bx = 0; bx < w; bx += 8){
+      for(let y = 0; y < 8; y++){
+        const row = Math.min(by + y, h - 1) * w;
+        for(let x = 0; x < 8; x++) blk[y*8 + x] = gray[row + Math.min(bx + x, w - 1)] - 128;
+      }
+      for(let y = 0; y < 8; y++) for(let u = 0; u < 8; u++){
+        let s = 0; for(let x = 0; x < 8; x++) s += JPG_COS[u*8 + x] * blk[y*8 + x];
+        tmp[y*8 + u] = s;
+      }
+      for(let v = 0; v < 8; v++) for(let u = 0; u < 8; u++){
+        let s = 0; for(let y = 0; y < 8; y++) s += JPG_COS[v*8 + y] * tmp[y*8 + u];
+        const p = v*8 + u;
+        blk[p] = s;
+      }
+      for(let i = 0; i < 64; i++){ const p = JPG_ZZ[i]; zz[i] = Math.round(blk[p] / qt[p]); }
+      const d = zz[0] - prev; prev = zz[0];
+      const dn = cat(d); bits(dc.code[dn], dc.len[dn]); if(dn) val(d, dn);
+      let run = 0;
+      for(let i = 1; i < 64; i++){
+        const c = zz[i];
+        if(c === 0){ run++; continue; }
+        while(run > 15){ bits(ac.code[0xF0], ac.len[0xF0]); run -= 16; }
+        const n = cat(c), sym = run << 4 | n;
+        bits(ac.code[sym], ac.len[sym]); val(c, n); run = 0;
+      }
+      if(run) bits(ac.code[0], ac.len[0]);
+    }
+  }
+  if(nb) bits(0x7F, 8 - nb);
+  u16(0xFFD9);
+  return out.slice(0, o);
+}
+// GRAY-JPEG-END
+/* RGBAを1ページ分の画像としてPDFに追加（RGB・グレー・CMYK） */
+async function addRasterPage(doc, rgba, w, h, pw, ph, color, dpi){
+  const {pushGraphicsState, concatTransformationMatrix, drawObject, popGraphicsState} = PDFLib;
+  const n = w*h;
+  let data, cs;
+  if(color.mode === 'gray'){ data = toGray(rgba, n); cs = 'DeviceGray'; }
+  else if(color.mode === 'cmyk'){
+    // PSD用のチャンネル（255＝インキなし）を、PDFの形（0＝インキなし）に戻す
+    const P = colorPlanes(rgba, w, h, color, dpi);
+    data = new Uint8Array(n*4);
+    for(let i = 0, j = 0; i < n; i++, j += 4){ data[j] = 255 - P[0][i]; data[j+1] = 255 - P[1][i]; data[j+2] = 255 - P[2][i]; data[j+3] = 255 - P[3][i]; }
+    cs = 'DeviceCMYK';
+  }else{
+    data = new Uint8Array(n*3);
+    for(let i = 0, j = 0, k = 0; i < n; i++, j += 4, k += 3){ data[k] = rgba[j]; data[k+1] = rgba[j+1]; data[k+2] = rgba[j+2]; }
+    cs = 'DeviceRGB';
+  }
+  const ref = doc.context.register(doc.context.stream(await zlibDeflate(data),
+    {Type: 'XObject', Subtype: 'Image', Width: w, Height: h, ColorSpace: cs, BitsPerComponent: 8, Filter: 'FlateDecode'}));
+  const page = doc.addPage([pw, ph]);
+  const name = page.node.newXObject('Im', ref);
+  page.pushOperators(pushGraphicsState(), concatTransformationMatrix(pw, 0, 0, ph, 0, 0), drawObject(name), popGraphicsState());
+}
+const COLOR_SUFFIX = {rgb: '_rgb', gray: '_gray', cmyk: '_cmyk'};
+async function convertSame(it, o, base){
+  const mode = o.color.mode, name = base + COLOR_SUFFIX[mode] + '.' + it.target;
+  let blob, clamped = false, detail = colorLabel(o.color);
+  it.cur = 1; paint(it); await tick();
+  if(it.source === 'pdf'){
+    if(!window.PDFLib) throw new Error('PDF書き出し機能を読み込めませんでした。');
+    const pdf = await pdfjsLib.getDocument({data: await it.file.arrayBuffer(), isEvalSupported: false, cMapUrl: PDFJS + 'cmaps/', cMapPacked: true, standardFontDataUrl: PDFJS + 'standard_fonts/'}).promise;
+    try{
+      const N = pdf.numPages, doc = await PDFLib.PDFDocument.create();
+      for(let n = 1; n <= N; n++){
+        it.cur = n; paint(it); await tick();
+        const r = await renderPage(pdf, n, o.dpi, false);
+        clamped ||= r.clamped;
+        await addRasterPage(doc, r.data, r.w, r.h, r.pw, r.ph, o.color, o.dpi);
+        it.progress = n / N; paint(it);
+      }
+      blob = new Blob([await doc.save()], {type: 'application/pdf'});
+    }finally{ void pdf.destroy().catch(console.error); }
+    detail = `${o.dpi} dpi・${detail}`;
+  }else if(it.source === 'psd'){
+    if(!window.agPsd) throw new Error('PSD読み込み機能を読み込めませんでした。');
+    const psd = agPsd.readPsd(await it.file.arrayBuffer(), {skipLayerImageData: true, skipThumbnail: true});
+    if(!psd.canvas) throw new Error('PSDに合成画像がありません。互換性を優先して保存し直してください。');
+    const w = psd.canvas.width, h = psd.canvas.height;
+    const ri = psd.imageResources && psd.imageResources.resolutionInfo;
+    let dpi = ri && ri.horizontalResolution > 0 ? ri.horizontalResolution : 350;
+    if(ri && ri.horizontalResolutionUnit === 'PPCM') dpi *= 2.54;
+    dpi = Math.round(dpi * 100) / 100;
+    const canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    let rgba;
+    try{
+      const ctx = canvas.getContext('2d', {willReadFrequently: true});
+      if(!o.transparent){ ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); }
+      ctx.drawImage(psd.canvas, 0, 0);
+      rgba = ctx.getImageData(0, 0, w, h).data;
+    }finally{ psd.canvas.width = psd.canvas.height = 0; canvas.width = canvas.height = 0; }
+    const planes = colorPlanes(rgba, w, h, o.color, dpi);
+    const parts = buildPSD({W: w, H: h, mode, transparent: o.transparent, dpi,
+      layers: [{name: '画像', ascii: 'Image', w, h, channels: encodeLayer(rgba, planes, w, h), hidden: false}],
+      composite: encodeComposite(rgba, planes, w, h, w, h, o.transparent)});
+    blob = new Blob(parts, {type: 'image/vnd.adobe.photoshop'});
+    detail = `${dpi} dpi・${detail}・背景${o.transparent ? '透明' : '白'}`;
+  }else{
+    // PNG・JPG
+    const transparent = it.source === 'png' && o.transparent;
+    const r = await decodeImage(it.file, transparent);
+    clamped = r.clamped;
+    try{
+      const gray = mode === 'gray';
+      const rgba = gray ? r.ctx.getImageData(0, 0, r.w, r.h).data : null;
+      if(it.source === 'png'){
+        blob = gray ? await encodeGrayPng(rgba, r.w, r.h, transparent) : await canvasPng(r.canvas);
+        detail += `・背景${transparent ? '透明' : '白'}`;
+      }else{
+        blob = gray
+          ? new Blob([encodeGrayJpeg(toGray(rgba, r.w*r.h), r.w, r.h, 95)], {type: 'image/jpeg'})
+          : await new Promise((res, rej) => r.canvas.toBlob(b => b ? res(b) : rej(new Error('JPG画像を作成できませんでした。')), 'image/jpeg', 0.95));
+        detail += '・画質95';
+      }
+    }finally{ r.canvas.width = r.canvas.height = 0; }
+  }
+  it.outputs.push({name, blob});
+  it.progress = 1;
+  it.status = 'done';
+  it.note = `${fmtBytes(blob.size)}（${detail}）` + (clamped ? '　※端末の上限に合わせて縮小しました' : '');
+}
+
 async function convert(it){
-  const o = it.target === selectedFormat().target ? opts() : it.options;
+  const o = dirOf(it) === direction.value ? opts() : it.options;
   it.status = 'run'; it.outputs = []; it.progress = 0; it.cur = 0; it.note = ''; paint(it);
   const base = baseName(it.file.name);
   let pdf;
   try{
+    if(it.source === it.target) return await convertSame(it, o, base);
     if(it.target === 'pdf'){
       it.cur = 1;
       const gray = o.color.mode === 'gray';
@@ -1068,7 +1269,7 @@ async function runQueue(queue){
   running = true; refresh();
   const conc = opts().conc;
   for(const it of queue){
-    if(it.target === selectedFormat().target) it.options = opts();
+    if(dirOf(it) === direction.value) it.options = opts();
   }
   let idx = 0, finished = 0;
   const update = () => statusEl.textContent = `変換中… ${finished}/${queue.length}件 完了`;
@@ -1121,12 +1322,12 @@ document.addEventListener('drop', e => { if(!drop.contains(e.target)){ e.prevent
 document.querySelectorAll('input[name=dpi]').forEach(r => r.addEventListener('change', () => { $('#customRow').hidden = !$('#dpiCustom').checked; items.forEach(paint); }));
 document.querySelectorAll('input[name=black], input[name=tac], .inks input').forEach(el => el.addEventListener(el.type === 'number' ? 'input' : 'change', updateRich));
 updateRich();
-let previousTarget = selectedFormat().target;
+let previousDirection = direction.value;
 direction.addEventListener('change', () => {
   for(const it of items){
-    if(it.target === previousTarget) it.options = opts();
+    if(dirOf(it) === previousDirection) it.options = opts();
   }
-  previousTarget = selectedFormat().target;
+  previousDirection = direction.value;
   updateFormat();
   refresh();
 });
