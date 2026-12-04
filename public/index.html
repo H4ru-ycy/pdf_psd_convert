@@ -138,7 +138,7 @@ footer a{color:var(--accent)}
 <body>
 <div class="wrap">
   <header>
-    <span class="ver">v1.6.0</span>
+    <span class="ver">v1.6.1</span>
     <h1>PDF・PSD・PNG・JPG 一括変換</h1>
     <p class="lead">複数のファイルをまとめて変換できます。ファイルはこの端末の中だけで処理されます。</p>
   </header>
@@ -282,6 +282,8 @@ footer a{color:var(--accent)}
   <details>
     <summary>更新履歴</summary>
     <dl class="log">
+      <dt>v1.6.1（2026-12-04）</dt>
+      <dd>PSDを選ぶとき、写真アプリ（フォト）ではなく端末のファイル（ファイルApp・ファイルマネージャー）が開くように。</dd>
       <dt>v1.6.0（2026-11-22）</dt>
       <dd>PDF→PDF・PSD→PSD・PNG→PNG・JPG→JPGを追加。ファイル形式を変えずに、グレースケール（PDF・PSDはCMYKも）に変換できます。</dd>
       <dt>v1.5.0（2026-11-21）</dt>
@@ -299,7 +301,7 @@ footer a{color:var(--accent)}
 
   <footer>
     <span>お問い合わせ：X <a href="https://x.com/H4ru_ycy" target="_blank" rel="noopener">@H4ru_ycy</a></span>
-    <span class="ver">PDF・PSD・PNG・JPG 一括変換 v1.6.0</span>
+    <span class="ver">PDF・PSD・PNG・JPG 一括変換 v1.6.1</span>
   </footer>
 </div>
 
@@ -558,6 +560,11 @@ const FIELDS = {
   'jpg-pdf': 'color conc', 'jpg-psd': 'dpi color conc', 'jpg-png': 'color conc',
   'pdf-pdf': 'dpi color conc', 'psd-psd': 'color bg conc', 'png-png': 'color bg conc', 'jpg-jpg': 'color conc'
 };
+/* PSDは「画像」扱いだと写真アプリ（フォト）が開いてしまうため、端末のファイル（ファイルApp・ファイルマネージャー）が開く指定にする。
+   iPhone・iPad：画像形式を1つでも含むと写真ライブラリが出るので、汎用データ形式だけを指定（選んだ後に拡張子で確認）
+   Android など：画像以外の形式を混ぜると、写真ピッカーではなくファイル選択画面が開く */
+const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const PSD_ACCEPT = IS_IOS ? 'application/octet-stream' : '.psd,application/octet-stream,application/x-photoshop,image/vnd.adobe.photoshop';
 const cmykAllowed = dir => dir.endsWith('-psd') || dir === 'pdf-pdf';
 const MAX_AREA = 16000000;   // スマホのキャンバス上限に余裕を持たせた値
 const MAX_SIDE = 16000;
@@ -572,7 +579,7 @@ function selectedFormat(){
 }
 function updateFormat(){
   const {source, target} = selectedFormat();
-  $('#fileInput').accept = {pdf: '.pdf,application/pdf', png: '.png,image/png', psd: '.psd,image/vnd.adobe.photoshop', jpg: '.jpg,.jpeg,image/jpeg'}[source];
+  $('#fileInput').accept = {pdf: '.pdf,application/pdf', png: '.png,image/png', psd: PSD_ACCEPT, jpg: '.jpg,.jpeg,image/jpeg'}[source];
   $('#chooseLabel').textContent = source.toUpperCase() + 'を選ぶ';
   $('#formatHelp').textContent = formats[direction.value];
   settingsPanel.hidden = false;
