@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PDF・PSD・PNG・JPG 一括変換</title>
-<meta name="description" content="PDFとPSD、PNGとPDFの相互変換、JPGからPDF・PSD・PNGへの変換、同じ形式のままグレースケールなどに変換もできるブラウザツール。複数ファイルをまとめて変換でき、ファイルは外部に送信されません。">
+<meta name="description" content="PDFとPSD、PNGとPDF、PSDとPNGの相互変換、JPGからPDF・PSD・PNGへの変換、同じ形式のままグレースケールなどに変換もできるブラウザツール。複数ファイルをまとめて変換でき、ファイルは外部に送信されません。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
@@ -138,7 +138,7 @@ footer a{color:var(--accent)}
 <body>
 <div class="wrap">
   <header>
-    <span class="ver">v1.6.1</span>
+    <span class="ver">v1.7.0</span>
     <h1>PDF・PSD・PNG・JPG 一括変換</h1>
     <p class="lead">複数のファイルをまとめて変換できます。ファイルはこの端末の中だけで処理されます。</p>
   </header>
@@ -150,6 +150,8 @@ footer a{color:var(--accent)}
       <option value="psd-pdf">PSD → PDF</option>
       <option value="png-pdf">PNG → PDF</option>
       <option value="pdf-png">PDF → PNG</option>
+      <option value="psd-png">PSD → PNG</option>
+      <option value="png-psd">PNG → PSD</option>
       <option value="jpg-pdf">JPG → PDF</option>
       <option value="jpg-psd">JPG → PSD</option>
       <option value="jpg-png">JPG → PNG</option>
@@ -186,7 +188,7 @@ footer a{color:var(--accent)}
           <input type="number" id="dpiValue" min="36" max="1200" step="1" value="400" aria-label="解像度（dpi）"><span class="hint">dpi（36〜1200）</span>
         </div>
         <p class="hint" id="dpiHint">印刷用は350 dpi、モノクロ線画は600 dpiが目安です。</p>
-        <p class="hint" id="dpiNoteJpg" hidden>JPGは画素数をそのまま使い、PSDに解像度の情報だけを書き込みます（印刷サイズが変わります）。</p>
+        <p class="hint" id="dpiNoteJpg" hidden>JPG・PNGは画素数をそのまま使い、PSDに解像度の情報だけを書き込みます（印刷サイズが変わります）。</p>
       </div>
       <div class="field">
         <span class="label">カラー</span>
@@ -270,6 +272,8 @@ footer a{color:var(--accent)}
       <li>リッチブラックの推奨値はC50% M40% Y40% K100%（合計230%）です。CMYK各100%（合計400%）のようにインキが多すぎると、乾きが悪い・PPフィルムが剥がれる・印刷面同士がくっつくなどのトラブルになります。</li>
       <li>スマホ・タブレットは一度に扱える画像の大きさに上限があるため、大きすぎるページは自動で少し縮めて変換します（ファイルの行に表示されます）。</li>
       <li>グレースケールは、白（0%）から黒（100%）までを256階調（白と黒の間は254階調のグレー）で表す8ビットの白黒画像になります。PSDはグレースケールモード、PNGは白黒PNG、PDFは白黒（DeviceGray）の画像として保存します。</li>
+      <li>PSD→PNGは、PSDに保存されている合成画像を1枚のPNGにします（レイヤーは1枚にまとまります）。背景を「透明」にすると透明部分を残します。</li>
+      <li>PNG→PSDは画素数をそのまま使い、PSDに解像度の情報だけを書き込みます。背景を「透明」にすると、PNGの透明部分を残したレイヤーになります。</li>
       <li>JPGからの変換では、スマホで撮った写真の向き（縦・横）を自動で正しく直します。JPG→PDFは画質を落とさずそのまま埋め込みます。</li>
       <li>PDF→PDF・PSD→PSD・PNG→PNG・JPG→JPGは、形式を変えずにカラーだけ変えたいとき用です。保存名の末尾に「_gray」「_cmyk」「_rgb」が付きます。</li>
       <li>PDF→PDFは各ページを指定の解像度で画像にしてから、元と同じページサイズのPDFにします（文字の検索・コピーはできなくなります）。CMYKはDeviceCMYKの画像で書き出します。</li>
@@ -282,6 +286,8 @@ footer a{color:var(--accent)}
   <details>
     <summary>更新履歴</summary>
     <dl class="log">
+      <dt>v1.7.0（2026-12-15）</dt>
+      <dd>PSD→PNG・PNG→PSDを追加。PNGの透明部分はPSDでも透明のまま残せます（CMYK・グレースケールにも対応）。</dd>
       <dt>v1.6.1（2026-12-04）</dt>
       <dd>PSDを選ぶとき、写真アプリ（フォト）ではなく端末のファイル（ファイルApp・ファイルマネージャー）が開くように。</dd>
       <dt>v1.6.0（2026-11-22）</dt>
@@ -301,7 +307,7 @@ footer a{color:var(--accent)}
 
   <footer>
     <span>お問い合わせ：X <a href="https://x.com/H4ru_ycy" target="_blank" rel="noopener">@H4ru_ycy</a></span>
-    <span class="ver">PDF・PSD・PNG・JPG 一括変換 v1.6.1</span>
+    <span class="ver">PDF・PSD・PNG・JPG 一括変換 v1.7.0</span>
   </footer>
 </div>
 
@@ -546,6 +552,8 @@ const formats = {
   'psd-pdf': 'RGBのPSDに保存された合成画像を、1ファイルにつき1ページのPDFにします。',
   'png-pdf': 'PNG画像を、1ファイルにつき1ページのPDFにします。',
   'pdf-png': 'PDFの各ページをPNGに変換します。複数ページはZIPにまとめます。',
+  'psd-png': 'PSDに保存された合成画像を、1ファイルにつき1枚のPNGにします。',
+  'png-psd': 'PNG画像をPSDに変換します。RGB・CMYK・グレースケールを選べ、透明部分も残せます。',
   'jpg-pdf': 'JPG画像を、1ファイルにつき1ページのPDFにします。画質はそのままです。',
   'jpg-psd': 'JPG画像をPSDに変換します。RGB・CMYK・グレースケールを選べます。',
   'jpg-png': 'JPG画像をPNGに変換します。',
@@ -557,6 +565,7 @@ const formats = {
 /* 変換形式ごとに表示する設定（dpi・color・bg・layout・conc） */
 const FIELDS = {
   'pdf-psd': 'dpi color bg layout conc', 'psd-pdf': 'color conc', 'png-pdf': 'color conc', 'pdf-png': 'dpi bg color conc',
+  'psd-png': 'color bg conc', 'png-psd': 'dpi color bg conc',
   'jpg-pdf': 'color conc', 'jpg-psd': 'dpi color conc', 'jpg-png': 'color conc',
   'pdf-pdf': 'dpi color conc', 'psd-psd': 'color bg conc', 'png-png': 'color bg conc', 'jpg-jpg': 'color conc'
 };
@@ -583,7 +592,7 @@ function updateFormat(){
   $('#chooseLabel').textContent = source.toUpperCase() + 'を選ぶ';
   $('#formatHelp').textContent = formats[direction.value];
   settingsPanel.hidden = false;
-  const jpg = source === 'jpg';
+  const jpg = source !== 'pdf'; // 画像から：画素数そのまま
   const show = FIELDS[direction.value].split(' ');
   for(const field of settingsPanel.querySelectorAll('.field')){
     const name = field.querySelector('input[type=radio]').name;
@@ -743,6 +752,21 @@ async function decodeImage(file, transparent = false){
   if(!transparent){ ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); }
   ctx.drawImage(img, 0, 0, w, h);
   return {canvas, ctx, w, h, w0, h0, clamped};
+}
+/* PSDの合成画像・JPG・PNGを同じ形で読み込む */
+async function loadRaster(it, transparent = false){
+  if(it.source !== 'psd') return decodeImage(it.file, transparent);
+  if(!window.agPsd) throw new Error('PSD読み込み機能を読み込めませんでした。');
+  const psd = agPsd.readPsd(await it.file.arrayBuffer(), {skipLayerImageData: true, skipThumbnail: true});
+  if(!psd.canvas) throw new Error('PSDに合成画像がありません。互換性を優先して保存し直してください。');
+  const w = psd.canvas.width, h = psd.canvas.height;
+  const canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d', {willReadFrequently: true});
+  if(!transparent){ ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); }
+  ctx.drawImage(psd.canvas, 0, 0);
+  psd.canvas.width = psd.canvas.height = 0;
+  return {canvas, ctx, w, h, w0: w, h0: h, clamped: false};
 }
 /* EXIFの向き（1〜8）を読む。読めなければ1 */
 function jpegOrientation(buf){
@@ -1185,28 +1209,34 @@ async function convert(it){
       it.note = fmtBytes(blob.size) + (gray ? '（グレースケール256階調）' : '');
       return;
     }
-    if(it.source === 'jpg'){
+    if(it.source !== 'pdf'){
+      // 画像（JPG・PNG・PSD）→ PNG・PSD
       it.cur = 1; paint(it); await tick();
-      const r = await decodeImage(it.file);
+      const transparent = it.source !== 'jpg' && o.transparent;
+      const r = await loadRaster(it, transparent);
       let blob;
       try{
         if(it.target === 'png'){
           blob = o.color.mode === 'gray'
-            ? await encodeGrayPng(r.ctx.getImageData(0, 0, r.w, r.h).data, r.w, r.h, false)
+            ? await encodeGrayPng(r.ctx.getImageData(0, 0, r.w, r.h).data, r.w, r.h, transparent)
             : await canvasPng(r.canvas);
         }else{
           const rgba = r.ctx.getImageData(0, 0, r.w, r.h).data;
           const planes = colorPlanes(rgba, r.w, r.h, o.color, o.dpi);
-          const parts = buildPSD({W: r.w, H: r.h, mode: o.color.mode, transparent: false, dpi: o.dpi,
+          const parts = buildPSD({W: r.w, H: r.h, mode: o.color.mode, transparent, dpi: o.dpi,
             layers: [{name: '画像', ascii: 'Image', w: r.w, h: r.h, channels: encodeLayer(rgba, planes, r.w, r.h), hidden: false}],
-            composite: encodeComposite(rgba, planes, r.w, r.h, r.w, r.h, false)});
+            composite: encodeComposite(rgba, planes, r.w, r.h, r.w, r.h, transparent)});
           blob = new Blob(parts, {type: 'image/vnd.adobe.photoshop'});
         }
       }finally{ r.canvas.width = r.canvas.height = 0; }
       it.outputs.push({name: `${base}.${it.target}`, blob});
       it.progress = 1;
       it.status = 'done';
-      it.note = fmtBytes(blob.size) + (it.target === 'psd' ? `（${o.dpi} dpi・${colorLabel(o.color)}）` : o.color.mode === 'gray' ? '（グレースケール256階調）' : '')
+      const parts = [];
+      if(it.target === 'psd') parts.push(`${o.dpi} dpi・${colorLabel(o.color)}`);
+      else if(o.color.mode === 'gray') parts.push('グレースケール256階調');
+      if(it.source !== 'jpg') parts.push(`背景${transparent ? '透明' : '白'}`);
+      it.note = fmtBytes(blob.size) + (parts.length ? `（${parts.join('・')}）` : '')
         + (r.clamped ? '　※端末の上限に合わせて縮小しました' : '');
       return;
     }
